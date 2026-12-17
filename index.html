@@ -14,6 +14,7 @@
   --bg:#F3F5FA; --surface:#FFFFFF; --ink:#15203B; --muted:#5C6786; --line:#DCE1EE;
   --accent:#2A4DB3; --accent-ink:#FFFFFF; --accent-soft:#E4EAFB;
   --good:#1B8A57; --good-soft:#DDF3E7; --bad:#C23A3A; --bad-soft:#FBE3E3;
+  --c-ini:#D93A66; --c-vow:#2A4DB3; --c-fin:#1C8499;
   --f-ui:'Noto Sans JP',system-ui,-apple-system,'Hiragino Sans','Yu Gothic',sans-serif;
   --f-ko:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans JP',sans-serif;
   color-scheme:light;
@@ -23,12 +24,14 @@
     --bg:#0F1424; --surface:#182036; --ink:#E8ECF8; --muted:#9AA6C6; --line:#2B3555;
     --accent:#7C9BFF; --accent-ink:#0F1424; --accent-soft:#232F58;
     --good:#4CC38A; --good-soft:#173A2A; --bad:#FF8080; --bad-soft:#412026; color-scheme:dark;
+    --c-ini:#FF8FAA; --c-vow:#8FAAFF; --c-fin:#5CCBE0;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0F1424; --surface:#182036; --ink:#E8ECF8; --muted:#9AA6C6; --line:#2B3555;
   --accent:#7C9BFF; --accent-ink:#0F1424; --accent-soft:#232F58;
   --good:#4CC38A; --good-soft:#173A2A; --bad:#FF8080; --bad-soft:#412026; color-scheme:dark;
+  --c-ini:#FF8FAA; --c-vow:#8FAAFF; --c-fin:#5CCBE0;
 }
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -118,6 +121,22 @@ h2:first-child{margin-top:0}
 .sheetbox .bigc{font-size:92px;line-height:1.1;text-align:center;margin:4px 0}
 .sheetbox .ttl{text-align:center;font-size:18px;font-weight:700}
 .sheetbox p{margin-top:10px;font-size:15px}
+.dec{display:inline-flex;align-items:flex-end;gap:2px;line-height:1}
+.dec .sy{display:flex;flex-direction:column;align-items:center}
+.dec .gap{width:12px}
+.dec .tp,.dec .bt{display:flex;gap:4px;font-size:12px;font-weight:700;min-height:15px;font-family:var(--f-ui)}
+.dec .tp{margin-bottom:1px}
+.dec .g{font-size:36px;line-height:1.1}
+.dec.sm .g{font-size:28px}
+.dec .i{color:var(--c-ini);font-style:normal}
+.dec .v{color:var(--c-vow);font-style:normal}
+.dec .f{color:var(--c-fin);font-style:normal}
+.dec.mask .tp,.dec.mask .bt{filter:blur(5px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.legend b{font-weight:700}
+.legend .i{color:var(--c-ini)}.legend .v{color:var(--c-vow)}.legend .f{color:var(--c-fin)}
+.tile .sm .i{color:var(--c-ini);font-weight:700}.tile .sm .v{color:var(--c-vow);font-weight:700}
+.decrow{margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -195,6 +214,23 @@ const SYN_RO={ㄱ:'g',ㄴ:'n',ㄷ:'d',ㄹ:'r',ㅁ:'m',ㅂ:'b',ㅅ:'s',ㅇ:'',ㅈ
 const KROW={ㄱ:'カキクケコ',ㄴ:'ナニヌネノ',ㄷ:['タ','ティ','トゥ','テ','ト'],ㄹ:'ラリルレロ',ㅁ:'マミムメモ',ㅂ:'パピプペポ',ㅅ:'サシスセソ',ㅇ:'アイウエオ',ㅈ:['チャ','チ','チュ','チェ','チョ'],ㅊ:['チャ','チ','チュ','チェ','チョ'],ㅋ:'カキクケコ',ㅌ:['タ','ティ','トゥ','テ','ト'],ㅍ:'パピプペポ',ㅎ:'ハヒフヘホ'};
 const VCOL={a:0,i:1,u:2,eu:2,e:3,ae:3,eo:4,o:4};
 function kanaOf(ini,vro){const c=VCOL[vro];if(c===undefined)return '';const r=KROW[ini];return Array.isArray(r)?r[c]:r[c]}
+/* 文字の分解表示: 子音(ピンク) 母音(青) パッチム(青緑) */
+const INI19=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const INI_RO=Object.assign({ㄲ:'kk',ㄸ:'tt',ㅃ:'pp',ㅆ:'ss',ㅉ:'jj'},SYN_RO);
+const FIN28=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const FIN_RO={ㄱ:'k',ㄲ:'k',ㄳ:'k',ㄴ:'n',ㄵ:'n',ㄶ:'n',ㄷ:'t',ㄹ:'l',ㄺ:'k',ㄻ:'m',ㄼ:'l',ㄽ:'l',ㄾ:'l',ㄿ:'p',ㅀ:'l',ㅁ:'m',ㅂ:'p',ㅄ:'p',ㅅ:'t',ㅆ:'t',ㅇ:'ng',ㅈ:'t',ㅊ:'t',ㅋ:'k',ㅌ:'t',ㅍ:'p',ㅎ:'t'};
+function dec(word,o){
+  o=o||{};let start=true;
+  const HEAD={ㄱ:'k',ㄷ:'t',ㅂ:'p',ㅈ:'ch'};
+  return '<span class="dec'+(o.sm?' sm':'')+(o.mask?' mask':'')+'">'+[...word].map(c=>{
+    const n=c.charCodeAt(0)-0xAC00;
+    if(n<0||n>11171){start=true;return '<span class="gap"></span>'}
+    const f=n%28,m=Math.floor(n/28)%21,i=Math.floor(n/588);
+    const ini=INI19[i],ir=(start&&HEAD[ini])||INI_RO[ini];start=false;
+    return '<span class="sy"><span class="tp"><i class="i">'+ir+'</i><i class="v">'+MED[m].ro+'</i></span><span class="g ko">'+c+'</span><span class="bt">'+(f?'<i class="f">'+FIN_RO[FIN28[f]]+'</i>':'')+'</span></span>';
+  }).join('')+'</span>';
+}
+const LEGEND='<div class="legend"><span><b class="i">■</b> 子音</span><span><b class="v">■</b> 母音</span><span><b class="f">■</b> パッチム(下の子音)</span></div>';
 const WORDS=[
  {h:'안녕하세요',r:'アンニョンハセヨ',j:'こんにちは',c:'あいさつ'},
  {h:'감사합니다',r:'カムサハムニダ',j:'ありがとうございます',c:'あいさつ'},
@@ -296,13 +332,13 @@ function rLearn(){
     h+='<p class="lead">子音は単独では読まず、母音とセットで音になります。タップすると「가」のように母音ㅏをつけた音が鳴ります。</p>';
     [0,1,2].forEach(s=>{h+='<h2>'+SEC[s]+'</h2><div class="grid">'+CONS.filter(c=>c.sec===s).map(c=>tile('c:'+c.ch,c.ch,c.ro,c.k)).join('')+'</div>'});
   }else if(S.seg==='syl'){
-    h+='<p class="lead">子音を選ぶと、母音との組み合わせが並びます。読み方は「子音+母音」を続けて読むだけです。カナは近い音の目安です。</p>';
+    h+='<p class="lead">子音を選ぶと、母音との組み合わせが並びます。読み方は「子音+母音」を続けて読むだけです。カナは近い音の目安です。</p>'+LEGEND;
     h+='<div class="chips" role="group" aria-label="子音を選ぶ">'+SYL_INI.map(n=>'<button class="chip ko" data-act="cons" data-v="'+n+'" aria-pressed="'+(S.cons===n)+'">'+n+'</button>').join('')+'</div>';
     const ci=CONS.find(c=>c.ch===S.cons).i;
-    h+='<div class="grid">'+V_SYL.map(m=>{const k=kanaOf(S.cons,MED[m].ro);return '<button class="tile" data-act="say" data-t="'+compose(ci,m)+'"><span class="big ko">'+compose(ci,m)+'</span><span class="sm">'+SYN_RO[S.cons]+MED[m].ro+'</span>'+(k?'<span class="kn">≈'+k+'</span>':'')+'</button>'}).join('')+'</div>';
+    h+='<div class="grid">'+V_SYL.map(m=>{const k=kanaOf(S.cons,MED[m].ro);return '<button class="tile" data-act="say" data-t="'+compose(ci,m)+'"><span class="big ko">'+compose(ci,m)+'</span><span class="sm"><i class="i" style="font-style:normal">'+SYN_RO[S.cons]+'</i><i class="v" style="font-style:normal">'+MED[m].ro+'</i></span>'+(k?'<span class="kn">≈'+k+'</span>':'')+'</button>'}).join('')+'</div>';
   }else{
-    h+='<p class="lead">パッチムは、文字の下に付く子音です。7種類の音にまとまります。日本語の「ン」「ッ」に近い音が多く、読み方の型は共通です。</p>';
-    h+=CODA.map(c=>'<div class="card coda"><div class="j ko">'+c.j+'</div><div><div class="s">'+c.s+'</div><div class="d">'+c.d+'</div><button class="exbtn" data-act="say" data-t="'+c.ex[0]+'"><span class="ko">'+c.ex[0]+'</span><span>'+c.ex[1]+' = '+c.ex[2]+'</span><span aria-hidden="true">🔊</span></button></div></div>').join('');
+    h+='<p class="lead">パッチムは、文字の下に付く子音です。7種類の音にまとまります。日本語の「ン」「ッ」に近い音が多く、読み方の型は共通です。</p>'+LEGEND;
+    h+=CODA.map(c=>'<div class="card coda"><div class="j ko">'+c.j+'</div><div><div class="s">'+c.s+'</div><div class="d">'+c.d+'</div><div class="decrow">'+dec(c.ex[0])+'</div><button class="exbtn" data-act="say" data-t="'+c.ex[0]+'"><span class="ko">'+c.ex[0]+'</span><span>'+c.ex[1]+' = '+c.ex[2]+'</span><span aria-hidden="true">🔊</span></button></div></div>').join('');
   }
   return h;
 }
@@ -311,7 +347,8 @@ function openDetail(key){
   if(t==='v'){const i=MEDCH.indexOf(ch),m=MED[i];big=ch;ttl=m.ro+'（'+m.k+'）';hint=m.h;ex=m.ex;sp=compose(11,i);extra='「'+sp+'」の音'}
   else{const c=CONS.find(x=>x.ch===ch);big=ch;ttl=c.label;hint=c.h;ex=c.ex;sp=compose(c.i,0);extra='「'+sp+'」の音'}
   $('#sheetbox').innerHTML='<button class="x" data-act="close" aria-label="閉じる">✕</button><div class="bigc ko">'+big+'</div><div class="ttl">'+ttl+'</div><p>'+hint+'</p>'+
-    '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="exbtn" data-act="say" data-t="'+sp+'"><span aria-hidden="true">🔊</span><span>'+extra+'</span></button>'+
+    '<div style="text-align:center;margin-top:12px">'+dec(ex[0])+'</div>'+LEGEND.replace('class="legend"','class="legend" style="justify-content:center;margin:8px 0 0"')+
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="exbtn" data-act="say" data-t="'+sp+'"><span aria-hidden="true">🔊</span><span>'+extra+'</span></button>'+
     '<button class="exbtn" data-act="say" data-t="'+ex[0]+'"><span class="ko">'+ex[0]+'</span><span>'+ex[1]+'</span><span aria-hidden="true">🔊</span></button></div>';
   $('#sheet').hidden=false;speak(sp);
 }
@@ -362,7 +399,7 @@ function rQuestion(){
     return '<button class="'+cls+'" data-act="ans" data-i="'+i+'"'+(c.done?' disabled':'')+'>'+(listen?o.ch:o.label)+'</button>'}).join('')+'</div>';
   if(c.done){
     const ok=c.opts[c.pick]===it;
-    h+='<div class="fb '+(ok?'ok':'ng')+'" role="status"><b>'+(ok?'正解です':'おしい。答えはこれです')+'</b><div><span class="ko">'+it.ch+'</span> ＝ '+it.label+(it.rd?'(' +it.rd+')':'')+'</div>'+
+    h+='<div class="fb '+(ok?'ok':'ng')+'" role="status"><b>'+(ok?'正解です':'おしい。答えはこれです')+'</b><div style="margin:8px 0">'+dec(it.ch)+'</div><div>＝ '+it.label+(it.rd?'(' +it.rd+')':'')+'</div>'+
        '<div class="btns"><button class="ghost" data-act="say" data-t="'+it.sp+'">🔊 聞く</button><button class="primary" data-act="next">'+(q.n>=9?'結果を見る':'次へ')+'</button></div></div>';
   }
   return h;
@@ -384,12 +421,12 @@ function answer(i){
 
 /* ---------- 描画: 単語 ---------- */
 function rWords(){
-  let h='<p class="lead">Duolingoで耳にした言葉を、文字で確認します。タップで音が鳴り、カナの読みが現れます。</p>';
+  let h='<p class="lead">Duolingoで耳にした言葉を、文字で確認します。タップで音が鳴ります。文字の上下に、子音・母音・パッチムの読みを色分けして表示します。</p>'+LEGEND;
   h+='<div class="chips" role="group" aria-label="カテゴリ">'+CATS.map(c=>'<button class="chip t" data-act="cat" data-v="'+c+'" aria-pressed="'+(S.cat===c)+'">'+c+'</button>').join('')+'</div>';
   h+='<button class="ghost" style="margin-bottom:12px" data-act="hide">'+(save.hide?'読みを常に表示する':'読みをぼかして、文字だけで読む練習をする')+'</button>';
   h+='<div class="words">'+WORDS.filter(w=>S.cat==='すべて'||w.c===S.cat).map(w=>{
     const show=!save.hide||S.reveal[w.h];
-    return '<button class="card w'+(show?' reveal':'')+'" data-act="word" data-h="'+w.h+'"><div><div class="ko">'+w.h+'</div><div class="rd '+(show?'':'rdmask')+'">'+w.r+'</div><div class="jp">'+w.j+'</div></div><span class="ic" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
+    return '<button class="card w'+(show?' reveal':'')+'" data-act="word" data-h="'+w.h+'"><div style="min-width:0">'+dec(w.h,{sm:1,mask:!show})+'<div class="rd '+(show?'':'rdmask')+'">'+w.r+'</div><div class="jp">'+w.j+'</div></div><span class="ic" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
   return h;
 }
 
