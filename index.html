@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ハングル読み練習</title>
-<meta name="claude:search" content="スマホで使うハングル(韓国語の文字)の読み練習アプリ。母音・子音・音節表・パッチムを音声つきで学び、文字から読み、音から文字を当てる4択クイズと、よく使う単語帳で練習する。間違えた文字を優先して出題し、習得数を記録する。語学学習アプリ、フラッシュカード風。">
+<meta name="claude:search" content="スマホで使うハングル(韓国語の文字)の読み練習アプリ。日本語と英語の説明を切り替えられる。母音・子音・音節表・パッチムを音声つきで学び、文字から読み、音から文字を当てる4択クイズと、よく使う単語帳で練習する。子音・母音・パッチムを色分けして読みを表示する。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
@@ -40,9 +40,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ko{font-family:var(--f-ko);font-weight:700}
 #app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
-.top{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:var(--surface)}
-.top h1{font-size:17px;font-weight:700;letter-spacing:.02em}
-.prog{min-width:132px;text-align:right;font-size:12px;color:var(--muted)}
+.top{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.top h1{font-size:17px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.lang{min-width:44px;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;color:var(--accent)}
+.prog{min-width:0;text-align:right;font-size:11px;color:var(--muted);flex:1}
 .prog b{color:var(--ink);font-variant-numeric:tabular-nums}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
@@ -100,14 +102,12 @@ h2:first-child{margin-top:0}
 .fb{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:15px}
 .fb.ok{background:var(--good-soft)}
 .fb.ng{background:var(--bad-soft)}
-.fb .ko{font-size:22px}
 .fb .btns{display:flex;gap:8px;margin-top:10px}
 .fb .btns .primary{min-height:48px}
 .score{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .miss{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .miss .ko{font-size:26px;min-width:56px;text-align:center}
 .words .w{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;min-height:64px}
-.w .ko{font-size:24px;line-height:1.3}
 .w .rd{font-size:13px;color:var(--accent)}
 .w .jp{font-size:14px;color:var(--muted)}
 .w .rdmask{filter:blur(6px)}
@@ -135,7 +135,7 @@ h2:first-child{margin-top:0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:12px}
 .legend b{font-weight:700}
 .legend .i{color:var(--c-ini)}.legend .v{color:var(--c-vow)}.legend .f{color:var(--c-fin)}
-.tile .sm .i{color:var(--c-ini);font-weight:700}.tile .sm .v{color:var(--c-vow);font-weight:700}
+.tile .sm .i{color:var(--c-ini);font-weight:700;font-style:normal}.tile .sm .v{color:var(--c-vow);font-weight:700;font-style:normal}
 .decrow{margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -143,171 +143,179 @@ h2:first-child{margin-top:0}
 <body>
 <div id="app">
   <header class="top">
-    <h1>ハングル読み練習</h1>
-    <div class="prog"><span>文字を覚えた数 <b id="progTxt">0/40</b></span><div class="bar"><i id="progBar" style="width:0%"></i></div></div>
+    <div class="brand"><h1 id="ttl">ハングル読み練習</h1><button class="lang" id="langBtn" data-act="lang" aria-label="Language">EN</button></div>
+    <div class="prog"><span id="progLbl"></span> <b id="progTxt">0/40</b><div class="bar"><i id="progBar" style="width:0%"></i></div></div>
   </header>
   <div id="note" hidden></div>
   <main id="view" tabindex="-1"></main>
-  <nav class="tabs" aria-label="メニュー">
-    <button data-act="tab" data-v="learn"><span class="ic">가</span>文字</button>
-    <button data-act="tab" data-v="quiz"><span class="ic">?</span>練習</button>
-    <button data-act="tab" data-v="words"><span class="ic">말</span>単語</button>
+  <nav class="tabs" id="tabs">
+    <button data-act="tab" data-v="learn"><span class="ic">가</span><span class="tl"></span></button>
+    <button data-act="tab" data-v="quiz"><span class="ic">?</span><span class="tl"></span></button>
+    <button data-act="tab" data-v="words"><span class="ic">말</span><span class="tl"></span></button>
   </nav>
 </div>
 <div id="sheet" hidden><div class="sheetbox" id="sheetbox" role="dialog" aria-modal="true"></div></div>
 
 <script>
+/* ---------- 保存・言語 ---------- */
+const $=s=>document.querySelector(s);
+const SAVE='hangul-reader-v1';
+let save={stats:{},hide:false,lang:'ja'};
+try{const r=localStorage.getItem(SAVE);if(r)save=Object.assign(save,JSON.parse(r))}catch(e){}
+function persist(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
+const EN=()=>save.lang==='en';
+const t=(ja,en)=>EN()?en:ja;          // 文言の切り替え
+const tl=a=>a[EN()?1:0];              // [日本語, English] の配列から選ぶ
+
 /* ---------- データ ---------- */
 const MEDCH=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
 const MED=[
- {ro:'a',k:'ア',h:'口を大きく開けた「ア」。短い棒が右に出ている。',ex:['아이','子ども']},
- {ro:'ae',k:'エ',h:'「エ」。ㅔとほぼ同じ音で、会話では区別されにくい。',ex:['개','犬']},
- {ro:'ya',k:'ヤ',h:'「ヤ」。ㅏに短い棒をもう1本足した形。',ex:['야구','野球']},
- {ro:'yae',k:'イェ',h:'「イェ」。出番は少ない。',ex:['얘기','話']},
- {ro:'eo',k:'オ',h:'あごを下げて口を開く「オ」。短い棒が左に出ている。',ex:['어머니','お母さん']},
- {ro:'e',k:'エ',h:'「エ」。ㅐとほぼ同じ音。',ex:['네','はい']},
- {ro:'yeo',k:'ヨ',h:'口を開いた「ヨ」。ㅓに短い棒を足した形。',ex:['여자','女性']},
- {ro:'ye',k:'イェ',h:'「イェ」。',ex:['시계','時計']},
- {ro:'o',k:'オ',h:'唇を丸めた「オ」。短い棒が上に出ている。',ex:['오이','きゅうり']},
- {ro:'wa',k:'ワ',h:'「ワ」。ㅗ+ㅏ。',ex:['과일','果物']},
- {ro:'wae',k:'ウェ',h:'「ウェ」。ㅗ+ㅐ。',ex:['왜','なぜ']},
- {ro:'oe',k:'ウェ',h:'「ウェ」。ㅗ+ㅣ。',ex:['회사','会社']},
- {ro:'yo',k:'ヨ',h:'唇を丸めた「ヨ」。ㅗに短い棒を足した形。',ex:['요리','料理']},
- {ro:'u',k:'ウ',h:'唇を丸めた「ウ」。短い棒が下に出ている。',ex:['우유','牛乳']},
- {ro:'wo',k:'ウォ',h:'「ウォ」。ㅜ+ㅓ。',ex:['뭐','何']},
- {ro:'we',k:'ウェ',h:'「ウェ」。ㅜ+ㅔ。',ex:['웨이터','ウェイター']},
- {ro:'wi',k:'ウィ',h:'「ウィ」。ㅜ+ㅣ。',ex:['쉬다','休む']},
- {ro:'yu',k:'ユ',h:'「ユ」。ㅜに短い棒を足した形。',ex:['유리','ガラス']},
- {ro:'eu',k:'ウ',h:'唇を横に引いた「ウ」。横線が1本。',ex:['그림','絵']},
- {ro:'ui',k:'ウィ',h:'「ウィ」。ㅡ+ㅣ。',ex:['의사','医者']},
- {ro:'i',k:'イ',h:'「イ」。縦線が1本。',ex:['이','歯']}
+ {ro:'a',k:'ア',h:['口を大きく開けた「ア」。短い棒が右に出ている。','Open your mouth wide, like "ah" in "father". The short stroke points right.'],ex:['아이','子ども','child']},
+ {ro:'ae',k:'エ',h:['「エ」。ㅔとほぼ同じ音で、会話では区別されにくい。','Like "e" in "bed". Almost the same as ㅔ; hard to tell apart in speech.'],ex:['개','犬','dog']},
+ {ro:'ya',k:'ヤ',h:['「ヤ」。ㅏに短い棒をもう1本足した形。','"ya" as in "yacht". It is ㅏ with one more short stroke.'],ex:['야구','野球','baseball']},
+ {ro:'yae',k:'イェ',h:['「イェ」。出番は少ない。','"yeh". Rarely used.'],ex:['얘기','話','talk']},
+ {ro:'eo',k:'オ',h:['あごを下げて口を開く「オ」。短い棒が左に出ている。','Drop your jaw, like "u" in "fun" or "aw" in "saw". The short stroke points left.'],ex:['어머니','お母さん','mother']},
+ {ro:'e',k:'エ',h:['「エ」。ㅐとほぼ同じ音。','Like "e" in "bed". Almost the same as ㅐ.'],ex:['네','はい','yes']},
+ {ro:'yeo',k:'ヨ',h:['口を開いた「ヨ」。ㅓに短い棒を足した形。','"yuh". It is ㅓ with one more short stroke.'],ex:['여자','女性','woman']},
+ {ro:'ye',k:'イェ',h:['「イェ」。','"yeh".'],ex:['시계','時計','clock']},
+ {ro:'o',k:'オ',h:['唇を丸めた「オ」。短い棒が上に出ている。','Round your lips, like "o" in "go". The short stroke points up.'],ex:['오이','きゅうり','cucumber']},
+ {ro:'wa',k:'ワ',h:['「ワ」。ㅗ+ㅏ。','"wa". ㅗ + ㅏ.'],ex:['과일','果物','fruit']},
+ {ro:'wae',k:'ウェ',h:['「ウェ」。ㅗ+ㅐ。','"weh". ㅗ + ㅐ.'],ex:['왜','なぜ','why']},
+ {ro:'oe',k:'ウェ',h:['「ウェ」。ㅗ+ㅣ。','"weh". ㅗ + ㅣ.'],ex:['회사','会社','company']},
+ {ro:'yo',k:'ヨ',h:['唇を丸めた「ヨ」。ㅗに短い棒を足した形。','"yo". It is ㅗ with one more short stroke.'],ex:['요리','料理','cooking']},
+ {ro:'u',k:'ウ',h:['唇を丸めた「ウ」。短い棒が下に出ている。','Round your lips, like "oo" in "moon". The short stroke points down.'],ex:['우유','牛乳','milk']},
+ {ro:'wo',k:'ウォ',h:['「ウォ」。ㅜ+ㅓ。','"wuh". ㅜ + ㅓ.'],ex:['뭐','何','what']},
+ {ro:'we',k:'ウェ',h:['「ウェ」。ㅜ+ㅔ。','"weh". ㅜ + ㅔ.'],ex:['웨이터','ウェイター','waiter']},
+ {ro:'wi',k:'ウィ',h:['「ウィ」。ㅜ+ㅣ。','"wee". ㅜ + ㅣ.'],ex:['쉬다','休む','to rest']},
+ {ro:'yu',k:'ユ',h:['「ユ」。ㅜに短い棒を足した形。','"yoo". It is ㅜ with one more short stroke.'],ex:['유리','ガラス','glass']},
+ {ro:'eu',k:'ウ',h:['唇を横に引いた「ウ」。横線が1本。','Spread your lips flat, like "u" in "put" without rounding. One horizontal line.'],ex:['그림','絵','picture']},
+ {ro:'ui',k:'ウィ',h:['「ウィ」。ㅡ+ㅣ。','"eui". ㅡ + ㅣ.'],ex:['의사','医者','doctor']},
+ {ro:'i',k:'イ',h:['「イ」。縦線が1本。','Like "ee" in "see". One vertical line.'],ex:['이','歯','tooth']}
 ];
 const V_BASIC=[0,2,4,6,8,12,13,17,18,20];
 const V_COMP=[1,5,3,7,9,10,11,14,15,16,19];
 const V_SYL=[0,2,4,6,8,12,13,17,18,20,1,5];
 
 const CONS=[
- {ch:'ㄱ',i:0,ro:'g/k',k:'カ行',sec:0,grp:'k',h:'語頭では「カ」、語中では「ガ」に近い。',ex:['가수','歌手']},
- {ch:'ㄴ',i:2,ro:'n',k:'ナ行',sec:0,grp:'n',h:'ナ行の音。',ex:['나무','木']},
- {ch:'ㄷ',i:3,ro:'d/t',k:'タ行',sec:0,grp:'t',h:'語頭では「タ」、語中では「ダ」に近い。',ex:['다리','脚']},
- {ch:'ㄹ',i:5,ro:'r/l',k:'ラ行',sec:0,grp:'r',h:'舌先で軽くはじくラ行。',ex:['라면','ラーメン']},
- {ch:'ㅁ',i:6,ro:'m',k:'マ行',sec:0,grp:'m',h:'形は「口」。唇を閉じるマ行。',ex:['마음','心']},
- {ch:'ㅂ',i:7,ro:'b/p',k:'パ行',sec:0,grp:'p',h:'語頭では「パ」、語中では「バ」に近い。',ex:['바다','海']},
- {ch:'ㅅ',i:9,ro:'s',k:'サ行',sec:0,grp:'s',h:'形は「人」。サ行の音。',ex:['사과','りんご']},
- {ch:'ㅇ',i:11,ro:'無音',k:'ア行',sec:0,grp:'o',h:'母音の前では音がない。文字の下(パッチム)では「ン」になる。',ex:['아기','赤ちゃん']},
- {ch:'ㅈ',i:12,ro:'j',k:'チャ行',sec:0,grp:'j',h:'語頭では「チャ」、語中では「ジャ」に近い。',ex:['자전거','自転車']},
- {ch:'ㅎ',i:18,ro:'h',k:'ハ行',sec:0,grp:'h',h:'ハ行の音。',ex:['하늘','空']},
- {ch:'ㅊ',i:14,ro:'ch',k:'チャ行',sec:1,grp:'j',h:'ㅈに線を足した形。息を強く出す「チャ」。',ex:['차','お茶・車']},
- {ch:'ㅋ',i:15,ro:'k',k:'カ行',sec:1,grp:'k',h:'ㄱに線を足した形。息を強く出す「カ」。',ex:['코','鼻']},
- {ch:'ㅌ',i:16,ro:'t',k:'タ行',sec:1,grp:'t',h:'ㄷに線を足した形。息を強く出す「タ」。',ex:['토끼','うさぎ']},
- {ch:'ㅍ',i:17,ro:'p',k:'パ行',sec:1,grp:'p',h:'ㅂに近い形。息を強く出す「パ」。',ex:['포도','ぶどう']},
- {ch:'ㄲ',i:1,ro:'kk',k:'ッカ',sec:2,grp:'k',h:'ㄱを2つ重ねた形。喉を締めて息を出さない「ッカ」。',ex:['꼬리','しっぽ']},
- {ch:'ㄸ',i:4,ro:'tt',k:'ッタ',sec:2,grp:'t',h:'ㄷを2つ重ねた形。喉を締めた「ッタ」。',ex:['딸기','いちご']},
- {ch:'ㅃ',i:8,ro:'pp',k:'ッパ',sec:2,grp:'p',h:'ㅂを2つ重ねた形。喉を締めた「ッパ」。',ex:['빵','パン']},
- {ch:'ㅆ',i:10,ro:'ss',k:'ッサ',sec:2,grp:'s',h:'ㅅを2つ重ねた形。喉を締めた「ッサ」。',ex:['쌀','米']},
- {ch:'ㅉ',i:13,ro:'jj',k:'ッチャ',sec:2,grp:'j',h:'ㅈを2つ重ねた形。喉を締めた「ッチャ」。',ex:['짜다','しょっぱい']}
+ {ch:'ㄱ',i:0,ro:'g/k',k:'カ行',sec:0,grp:'k',h:['語頭では「カ」、語中では「ガ」に近い。','Like "k" at the start of a word, "g" in the middle.'],ex:['가수','歌手','singer']},
+ {ch:'ㄴ',i:2,ro:'n',k:'ナ行',sec:0,grp:'n',h:['ナ行の音。','Like "n" in "no".'],ex:['나무','木','tree']},
+ {ch:'ㄷ',i:3,ro:'d/t',k:'タ行',sec:0,grp:'t',h:['語頭では「タ」、語中では「ダ」に近い。','"t" at the start of a word, "d" in the middle.'],ex:['다리','脚','leg']},
+ {ch:'ㄹ',i:5,ro:'r/l',k:'ラ行',sec:0,grp:'r',h:['舌先で軽くはじくラ行。','A light tap of the tongue, between "r" and "l".'],ex:['라면','ラーメン','ramen']},
+ {ch:'ㅁ',i:6,ro:'m',k:'マ行',sec:0,grp:'m',h:['形は「口」。唇を閉じるマ行。','Shaped like a mouth (口). Like "m" in "me".'],ex:['마음','心','heart']},
+ {ch:'ㅂ',i:7,ro:'b/p',k:'パ行',sec:0,grp:'p',h:['語頭では「パ」、語中では「バ」に近い。','"p" at the start of a word, "b" in the middle.'],ex:['바다','海','sea']},
+ {ch:'ㅅ',i:9,ro:'s',k:'サ行',sec:0,grp:'s',h:['形は「人」。サ行の音。','Shaped like 人 (person). Like "s" in "sun".'],ex:['사과','りんご','apple']},
+ {ch:'ㅇ',i:11,ro:'silent',k:'ア行',sec:0,grp:'o',h:['母音の前では音がない。文字の下(パッチム)では「ン」になる。','Silent before a vowel. Under a syllable (batchim) it sounds like "ng".'],ex:['아기','赤ちゃん','baby']},
+ {ch:'ㅈ',i:12,ro:'j',k:'チャ行',sec:0,grp:'j',h:['語頭では「チャ」、語中では「ジャ」に近い。','"ch" at the start of a word, "j" in the middle.'],ex:['자전거','自転車','bicycle']},
+ {ch:'ㅎ',i:18,ro:'h',k:'ハ行',sec:0,grp:'h',h:['ハ行の音。','Like "h" in "hat".'],ex:['하늘','空','sky']},
+ {ch:'ㅊ',i:14,ro:'ch',k:'チャ行',sec:1,grp:'j',h:['ㅈに線を足した形。息を強く出す「チャ」。','ㅈ with an extra line. An aspirated "ch" with a strong puff of air.'],ex:['차','お茶・車','tea / car']},
+ {ch:'ㅋ',i:15,ro:'k',k:'カ行',sec:1,grp:'k',h:['ㄱに線を足した形。息を強く出す「カ」。','ㄱ with an extra line. An aspirated "k" with a strong puff of air.'],ex:['코','鼻','nose']},
+ {ch:'ㅌ',i:16,ro:'t',k:'タ行',sec:1,grp:'t',h:['ㄷに線を足した形。息を強く出す「タ」。','ㄷ with an extra line. An aspirated "t" with a strong puff of air.'],ex:['토끼','うさぎ','rabbit']},
+ {ch:'ㅍ',i:17,ro:'p',k:'パ行',sec:1,grp:'p',h:['ㅂに近い形。息を強く出す「パ」。','Looks like ㅂ. An aspirated "p" with a strong puff of air.'],ex:['포도','ぶどう','grapes']},
+ {ch:'ㄲ',i:1,ro:'kk',k:'ッカ',sec:2,grp:'k',h:['ㄱを2つ重ねた形。喉を締めて息を出さない「ッカ」。','ㄱ doubled. A tense "k": tighten your throat, no puff of air.'],ex:['꼬리','しっぽ','tail']},
+ {ch:'ㄸ',i:4,ro:'tt',k:'ッタ',sec:2,grp:'t',h:['ㄷを2つ重ねた形。喉を締めた「ッタ」。','ㄷ doubled. A tense "t": tighten your throat.'],ex:['딸기','いちご','strawberry']},
+ {ch:'ㅃ',i:8,ro:'pp',k:'ッパ',sec:2,grp:'p',h:['ㅂを2つ重ねた形。喉を締めた「ッパ」。','ㅂ doubled. A tense "p": tighten your throat.'],ex:['빵','パン','bread']},
+ {ch:'ㅆ',i:10,ro:'ss',k:'ッサ',sec:2,grp:'s',h:['ㅅを2つ重ねた形。喉を締めた「ッサ」。','ㅅ doubled. A tense "s": tighten your throat.'],ex:['쌀','米','rice (raw)']},
+ {ch:'ㅉ',i:13,ro:'jj',k:'ッチャ',sec:2,grp:'j',h:['ㅈを2つ重ねた形。喉を締めた「ッチャ」。','ㅈ doubled. A tense "j": tighten your throat.'],ex:['짜다','しょっぱい','salty']}
 ];
-CONS.forEach(c=>{c.label=c.ch==='ㅇ'?'無音（ア行）':c.ro+'（'+c.k+'）'});
-const SEC=['基本の子音','息を強く出す子音(激音)','喉を締める子音(濃音)'];
+const SEC=[['基本の子音','Basic consonants'],['息を強く出す子音(激音)','Aspirated (strong breath)'],['喉を締める子音(濃音)','Tense (tight throat)']];
 const SYL_INI=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const SYN_RO={ㄱ:'g',ㄴ:'n',ㄷ:'d',ㄹ:'r',ㅁ:'m',ㅂ:'b',ㅅ:'s',ㅇ:'',ㅈ:'j',ㅊ:'ch',ㅋ:'k',ㅌ:'t',ㅍ:'p',ㅎ:'h'};
 const KROW={ㄱ:'カキクケコ',ㄴ:'ナニヌネノ',ㄷ:['タ','ティ','トゥ','テ','ト'],ㄹ:'ラリルレロ',ㅁ:'マミムメモ',ㅂ:'パピプペポ',ㅅ:'サシスセソ',ㅇ:'アイウエオ',ㅈ:['チャ','チ','チュ','チェ','チョ'],ㅊ:['チャ','チ','チュ','チェ','チョ'],ㅋ:'カキクケコ',ㅌ:['タ','ティ','トゥ','テ','ト'],ㅍ:'パピプペポ',ㅎ:'ハヒフヘホ'};
 const VCOL={a:0,i:1,u:2,eu:2,e:3,ae:3,eo:4,o:4};
-function kanaOf(ini,vro){const c=VCOL[vro];if(c===undefined)return '';const r=KROW[ini];return Array.isArray(r)?r[c]:r[c]}
+function kanaOf(ini,vro){const c=VCOL[vro];if(c===undefined)return '';return KROW[ini][c]}
+
 /* 文字の分解表示: 子音(ピンク) 母音(青) パッチム(青緑) */
 const INI19=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const INI_RO=Object.assign({ㄲ:'kk',ㄸ:'tt',ㅃ:'pp',ㅆ:'ss',ㅉ:'jj'},SYN_RO);
 const FIN28=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const FIN_RO={ㄱ:'k',ㄲ:'k',ㄳ:'k',ㄴ:'n',ㄵ:'n',ㄶ:'n',ㄷ:'t',ㄹ:'l',ㄺ:'k',ㄻ:'m',ㄼ:'l',ㄽ:'l',ㄾ:'l',ㄿ:'p',ㅀ:'l',ㅁ:'m',ㅂ:'p',ㅄ:'p',ㅅ:'t',ㅆ:'t',ㅇ:'ng',ㅈ:'t',ㅊ:'t',ㅋ:'k',ㅌ:'t',ㅍ:'p',ㅎ:'t'};
+const HEAD_RO={ㄱ:'k',ㄷ:'t',ㅂ:'p',ㅈ:'ch'};
 function dec(word,o){
   o=o||{};let start=true;
-  const HEAD={ㄱ:'k',ㄷ:'t',ㅂ:'p',ㅈ:'ch'};
   return '<span class="dec'+(o.sm?' sm':'')+(o.mask?' mask':'')+'">'+[...word].map(c=>{
     const n=c.charCodeAt(0)-0xAC00;
     if(n<0||n>11171){start=true;return '<span class="gap"></span>'}
     const f=n%28,m=Math.floor(n/28)%21,i=Math.floor(n/588);
-    const ini=INI19[i],ir=(start&&HEAD[ini])||INI_RO[ini];start=false;
+    const ini=INI19[i],ir=(start&&HEAD_RO[ini])||INI_RO[ini];start=false;
     return '<span class="sy"><span class="tp"><i class="i">'+ir+'</i><i class="v">'+MED[m].ro+'</i></span><span class="g ko">'+c+'</span><span class="bt">'+(f?'<i class="f">'+FIN_RO[FIN28[f]]+'</i>':'')+'</span></span>';
   }).join('')+'</span>';
 }
-const LEGEND='<div class="legend"><span><b class="i">■</b> 子音</span><span><b class="v">■</b> 母音</span><span><b class="f">■</b> パッチム(下の子音)</span></div>';
+const legend=(style)=>'<div class="legend"'+(style?' style="'+style+'"':'')+'><span><b class="i">■</b> '+t('子音','Consonant')+'</span><span><b class="v">■</b> '+t('母音','Vowel')+'</span><span><b class="f">■</b> '+t('パッチム(下の子音)','Batchim (final consonant)')+'</span></div>';
+
 const WORDS=[
- {h:'안녕하세요',r:'アンニョンハセヨ',j:'こんにちは',c:'あいさつ'},
- {h:'감사합니다',r:'カムサハムニダ',j:'ありがとうございます',c:'あいさつ'},
- {h:'미안해요',r:'ミアネヨ',j:'ごめんなさい',c:'あいさつ'},
- {h:'잘 자요',r:'チャル チャヨ',j:'おやすみなさい',c:'あいさつ'},
- {h:'네',r:'ネ',j:'はい',c:'あいさつ'},
- {h:'아니요',r:'アニヨ',j:'いいえ',c:'あいさつ'},
- {h:'주세요',r:'チュセヨ',j:'ください',c:'あいさつ'},
- {h:'사랑해요',r:'サランヘヨ',j:'愛しています',c:'気持ち'},
- {h:'좋아요',r:'チョアヨ',j:'いいです・好きです',c:'気持ち'},
- {h:'보고 싶어요',r:'ポゴ シポヨ',j:'会いたいです',c:'気持ち'},
- {h:'맛있어요',r:'マシッソヨ',j:'おいしいです',c:'気持ち'},
- {h:'이름',r:'イルム',j:'名前',c:'日常'},
- {h:'친구',r:'チング',j:'友だち',c:'日常'},
- {h:'학교',r:'ハッキョ',j:'学校',c:'日常'},
- {h:'집',r:'チプ',j:'家',c:'日常'},
- {h:'책',r:'チェク',j:'本',c:'日常'},
- {h:'한국',r:'ハングク',j:'韓国',c:'日常'},
- {h:'일본',r:'イルボン',j:'日本',c:'日常'},
- {h:'엄마',r:'オンマ',j:'お母さん',c:'家族'},
- {h:'아빠',r:'アッパ',j:'お父さん',c:'家族'},
- {h:'오빠',r:'オッパ',j:'お兄さん(女性から)',c:'家族'},
- {h:'물',r:'ムル',j:'水',c:'食べ物'},
- {h:'밥',r:'パプ',j:'ご飯',c:'食べ物'},
- {h:'사과',r:'サグァ',j:'りんご',c:'食べ物'},
- {h:'우유',r:'ウユ',j:'牛乳',c:'食べ物'},
- {h:'커피',r:'コピ',j:'コーヒー',c:'食べ物'},
- {h:'고양이',r:'コヤンイ',j:'猫',c:'動物'},
- {h:'강아지',r:'カンアジ',j:'子犬',c:'動物'}
+ {h:'안녕하세요',r:'アンニョンハセヨ',j:['こんにちは','Hello'],c:'greet'},
+ {h:'감사합니다',r:'カムサハムニダ',j:['ありがとうございます','Thank you'],c:'greet'},
+ {h:'미안해요',r:'ミアネヨ',j:['ごめんなさい','I am sorry'],c:'greet'},
+ {h:'잘 자요',r:'チャル チャヨ',j:['おやすみなさい','Good night'],c:'greet'},
+ {h:'네',r:'ネ',j:['はい','Yes'],c:'greet'},
+ {h:'아니요',r:'アニヨ',j:['いいえ','No'],c:'greet'},
+ {h:'주세요',r:'チュセヨ',j:['ください','Please give me'],c:'greet'},
+ {h:'사랑해요',r:'サランヘヨ',j:['愛しています','I love you'],c:'feel'},
+ {h:'좋아요',r:'チョアヨ',j:['いいです・好きです','Good / I like it'],c:'feel'},
+ {h:'보고 싶어요',r:'ポゴ シポヨ',j:['会いたいです','I miss you'],c:'feel'},
+ {h:'맛있어요',r:'マシッソヨ',j:['おいしいです','It is delicious'],c:'feel'},
+ {h:'이름',r:'イルム',j:['名前','Name'],c:'daily'},
+ {h:'친구',r:'チング',j:['友だち','Friend'],c:'daily'},
+ {h:'학교',r:'ハッキョ',j:['学校','School'],c:'daily'},
+ {h:'집',r:'チプ',j:['家','Home'],c:'daily'},
+ {h:'책',r:'チェク',j:['本','Book'],c:'daily'},
+ {h:'한국',r:'ハングク',j:['韓国','Korea'],c:'daily'},
+ {h:'일본',r:'イルボン',j:['日本','Japan'],c:'daily'},
+ {h:'엄마',r:'オンマ',j:['お母さん','Mom'],c:'family'},
+ {h:'아빠',r:'アッパ',j:['お父さん','Dad'],c:'family'},
+ {h:'오빠',r:'オッパ',j:['お兄さん(女性から)','Older brother (said by a woman)'],c:'family'},
+ {h:'물',r:'ムル',j:['水','Water'],c:'food'},
+ {h:'밥',r:'パプ',j:['ご飯','Rice / meal'],c:'food'},
+ {h:'사과',r:'サグァ',j:['りんご','Apple'],c:'food'},
+ {h:'우유',r:'ウユ',j:['牛乳','Milk'],c:'food'},
+ {h:'커피',r:'コピ',j:['コーヒー','Coffee'],c:'food'},
+ {h:'고양이',r:'コヤンイ',j:['猫','Cat'],c:'animal'},
+ {h:'강아지',r:'カンアジ',j:['子犬','Puppy'],c:'animal'}
 ];
-const CATS=['すべて','あいさつ','気持ち','日常','家族','食べ物','動物'];
+const CATS=[['all','すべて','All'],['greet','あいさつ','Greetings'],['feel','気持ち','Feelings'],['daily','日常','Daily life'],['family','家族','Family'],['food','食べ物','Food'],['animal','動物','Animals']];
 const CODA=[
- {j:'ㄱ ㅋ ㄲ',s:'k（ク・つまる音）',d:'息を止める。日本語の「ッ」に近い。',ex:['책','チェク','本']},
- {j:'ㄴ',s:'n（ン）',d:'舌先を上の歯ぐきにつける「ン」。',ex:['사진','サジン','写真']},
- {j:'ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ',s:'t（ッ）',d:'どれも同じ「ッ」の音になる。',ex:['옷','オッ','服']},
- {j:'ㄹ',s:'l（ル）',d:'舌先を上あごにつけたままの「ル」。',ex:['물','ムル','水']},
- {j:'ㅁ',s:'m（ム）',d:'唇を閉じる「ム」。',ex:['사람','サラム','人']},
- {j:'ㅂ ㅍ',s:'p（プ）',d:'唇を閉じて止める。',ex:['밥','パプ','ご飯']},
- {j:'ㅇ',s:'ng（ン）',d:'鼻に抜ける「ン」。',ex:['강','カン','川']}
+ {j:'ㄱ ㅋ ㄲ',s:['k（ク・つまる音）','k (a stopped sound)'],d:['息を止める。日本語の「ッ」に近い。','Stop the air at the back of the throat, with no release.'],ex:['책','チェク','book']},
+ {j:'ㄴ',s:['n（ン）','n'],d:['舌先を上の歯ぐきにつける「ン」。','Tongue tip on the ridge behind the upper teeth.'],ex:['사진','サジン','photo']},
+ {j:'ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ',s:['t（ッ）','t (a stopped sound)'],d:['どれも同じ「ッ」の音になる。','All of these end in the same stopped "t".'],ex:['옷','オッ','clothes']},
+ {j:'ㄹ',s:['l（ル）','l'],d:['舌先を上あごにつけたままの「ル」。','Keep the tongue tip on the roof of the mouth.'],ex:['물','ムル','water']},
+ {j:'ㅁ',s:['m（ム）','m'],d:['唇を閉じる「ム」。','Close your lips.'],ex:['사람','サラム','person']},
+ {j:'ㅂ ㅍ',s:['p（プ）','p (a stopped sound)'],d:['唇を閉じて止める。','Close your lips and stop.'],ex:['밥','パプ','rice / meal']},
+ {j:'ㅇ',s:['ng（ン）','ng'],d:['鼻に抜ける「ン」。','A nasal sound, like "ng" in "song".'],ex:['강','カン','river']}
 ];
 
 /* ---------- ユーティリティ ---------- */
-const $=s=>document.querySelector(s);
-const SAVE='hangul-reader-v1';
-let save={stats:{},hide:false};
-try{const r=localStorage.getItem(SAVE);if(r)save=Object.assign(save,JSON.parse(r))}catch(e){}
-function persist(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
 const compose=(i,m,f)=>String.fromCharCode(0xAC00+(i*21+m)*28+(f||0));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const vLab=i=>EN()?MED[i].ro:MED[i].ro+'（'+MED[i].k+'）';
+const cLab=c=>c.ch==='ㅇ'?t('無音（ア行）','silent'):(EN()?c.ro:c.ro+'（'+c.k+'）');
 
 /* ---------- 音声 ---------- */
 let koVoice=null,noteShown=false;
 function loadVoice(){if(!('speechSynthesis' in window))return false;const vs=speechSynthesis.getVoices();koVoice=vs.find(v=>/^ko/i.test(v.lang))||null;return !!koVoice}
 if('speechSynthesis' in window){loadVoice();speechSynthesis.onvoiceschanged=loadVoice}
-function speak(t,rate){
-  if(!('speechSynthesis' in window)){warn('この端末では音声を再生できません。');return}
+function speak(tx,rate){
+  if(!('speechSynthesis' in window)){warn(t('この端末では音声を再生できません。','This device cannot play speech.'));return}
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=rate||0.8;
+    const u=new SpeechSynthesisUtterance(tx);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=rate||0.8;
     speechSynthesis.speak(u);
-    if(!koVoice&&!loadVoice())setTimeout(()=>{if(!koVoice)warn('韓国語の音声が見つかりません。端末の設定で韓国語の音声をインストールすると音が出ます。')},600);
-  }catch(e){warn('音声を再生できませんでした。')}
+    if(!koVoice&&!loadVoice())setTimeout(()=>{if(!koVoice)warn(t('韓国語の音声が見つかりません。端末の設定で韓国語の音声をインストールすると音が出ます。','No Korean voice was found. Install a Korean voice in your device settings to hear sound.'))},600);
+  }catch(e){warn(t('音声を再生できませんでした。','Could not play the sound.'))}
 }
 function warn(msg){if(noteShown)return;noteShown=true;const n=$('#note');n.textContent=msg;n.hidden=false}
 
-/* ---------- プール ---------- */
-const vowelPool=()=>[...V_BASIC,...V_COMP].map(i=>({key:'v:'+MEDCH[i],ch:MEDCH[i],label:MED[i].ro+'（'+MED[i].k+'）',sp:compose(11,i),grp:'v'}));
-const consPool=()=>CONS.map(c=>({key:'c:'+c.ch,ch:c.ch,label:c.label,sp:compose(c.i,0),grp:c.grp}));
-const sylPool=()=>{const o=[];SYL_INI.forEach(n=>{const ci=CONS.find(c=>c.ch===n).i;V_SYL.forEach(m=>{o.push({key:'s:'+n+MEDCH[m],ch:compose(ci,m),label:SYN_RO[n]+MED[m].ro,sp:compose(ci,m),ini:n,med:m,grp:'s'})})});return o};
-const wordPool=()=>WORDS.map(w=>({key:'w:'+w.h,ch:w.h,label:w.j,sp:w.h,rd:w.r,grp:'w'}));
+/* ---------- 出題プール ---------- */
+const vowelPool=()=>[...V_BASIC,...V_COMP].map(i=>({key:'v:'+MEDCH[i],ch:MEDCH[i],uq:'v'+MED[i].ro,lab:()=>vLab(i),sp:compose(11,i),grp:'v'}));
+const consPool=()=>CONS.map(c=>({key:'c:'+c.ch,ch:c.ch,uq:'c'+c.ch,lab:()=>cLab(c),sp:compose(c.i,0),grp:c.grp}));
+const sylPool=()=>{const o=[];SYL_INI.forEach(n=>{const ci=CONS.find(c=>c.ch===n).i;V_SYL.forEach(m=>{const ro=SYN_RO[n]+MED[m].ro;o.push({key:'s:'+n+MEDCH[m],ch:compose(ci,m),uq:'s'+ro,lab:()=>ro,sp:compose(ci,m),ini:n,med:m,grp:'s'})})});return o};
+const wordPool=()=>WORDS.map(w=>({key:'w:'+w.h,ch:w.h,uq:'w'+w.j[0],lab:()=>tl(w.j),sp:w.h,rd:w.r,grp:'w'}));
 const POOLS={vowel:vowelPool,cons:consPool,syl:sylPool,word:wordPool};
 const SCOPES=[
- {id:'vowel',ko:'ㅏ',t:'母音',d:'まずここから',listen:true},
- {id:'cons',ko:'ㄱ',t:'子音',d:'文字から読みを選ぶ',listen:false},
- {id:'syl',ko:'가',t:'音節',d:'子音+母音の組み合わせ',listen:true},
- {id:'word',ko:'말',t:'単語',d:'意味と音をつなぐ',listen:true}
+ {id:'vowel',ko:'ㅏ',t:['母音','Vowels'],d:['まずここから','Start here'],listen:true},
+ {id:'cons',ko:'ㄱ',t:['子音','Consonants'],d:['文字から読みを選ぶ','Pick the sound'],listen:false},
+ {id:'syl',ko:'가',t:['音節','Syllables'],d:['子音+母音','Consonant + vowel'],listen:true},
+ {id:'word',ko:'말',t:['単語','Words'],d:['意味と音をつなぐ','Link meaning and sound'],listen:true}
 ];
 
 /* ---------- 記録 ---------- */
@@ -317,39 +325,39 @@ function record(k,ok){const s=stat(k);if(ok){s.c=Math.min(5,s.c+1)}else{s.c=0;s.
 function updateProg(){const keys=[...vowelPool(),...consPool()].map(p=>p.key);const n=keys.reduce((a,k)=>a+mastered(k),0);$('#progTxt').textContent=n+'/'+keys.length;$('#progBar').style.width=(n/keys.length*100)+'%'}
 
 /* ---------- 状態 ---------- */
-const S={tab:'learn',seg:'vowel',cons:'ㄱ',scope:'vowel',mode:'read',cat:'すべて',reveal:{},quiz:null};
+const S={tab:'learn',seg:'vowel',cons:'ㄱ',scope:'vowel',mode:'read',cat:'all',reveal:{},quiz:null};
 
 /* ---------- 描画: 文字 ---------- */
 function tile(key,big,sm,kn){return '<button class="tile" data-act="detail" data-k="'+key+'"><span class="big ko">'+big+'</span><span class="sm">'+sm+'</span>'+(kn?'<span class="kn">'+kn+'</span>':'')+'</button>'}
 function rLearn(){
-  const segs=[['vowel','母音'],['cons','子音'],['syl','音節表'],['coda','パッチム']];
-  let h='<div class="seg" role="group" aria-label="学ぶ内容">'+segs.map(s=>'<button data-act="seg" data-v="'+s[0]+'" aria-pressed="'+(S.seg===s[0])+'">'+s[1]+'</button>').join('')+'</div>';
+  const segs=[['vowel',t('母音','Vowels')],['cons',t('子音','Consonants')],['syl',t('音節表','Syllables')],['coda',t('パッチム','Batchim')]];
+  let h='<div class="seg" role="group" aria-label="'+t('学ぶ内容','Topic')+'">'+segs.map(s=>'<button data-act="seg" data-v="'+s[0]+'" aria-pressed="'+(S.seg===s[0])+'">'+s[1]+'</button>').join('')+'</div>';
   if(S.seg==='vowel'){
-    h+='<p class="lead">Duolingoで聞く音と文字を結びつけます。タップすると音が鳴ります。棒の短い線が出ている向きで、ㅏ(右)・ㅓ(左)・ㅗ(上)・ㅜ(下)を見分けられます。</p>';
-    h+='<h2>基本の母音(10個)</h2><div class="grid">'+V_BASIC.map(i=>tile('v:'+MEDCH[i],MEDCH[i],MED[i].ro,MED[i].k)).join('')+'</div>';
-    h+='<h2>組み合わせの母音(11個)</h2><div class="grid">'+V_COMP.map(i=>tile('v:'+MEDCH[i],MEDCH[i],MED[i].ro,MED[i].k)).join('')+'</div>';
+    h+='<p class="lead">'+t('Duolingoで聞く音と文字を結びつけます。タップすると音が鳴ります。棒の短い線が出ている向きで、ㅏ(右)・ㅓ(左)・ㅗ(上)・ㅜ(下)を見分けられます。','Connect the sounds you hear in Duolingo to the letters. Tap a tile to hear it. The direction of the short stroke tells ㅏ (right), ㅓ (left), ㅗ (up) and ㅜ (down) apart.')+'</p>';
+    h+='<h2>'+t('基本の母音(10個)','Basic vowels (10)')+'</h2><div class="grid">'+V_BASIC.map(i=>tile('v:'+MEDCH[i],MEDCH[i],MED[i].ro,EN()?'':MED[i].k)).join('')+'</div>';
+    h+='<h2>'+t('組み合わせの母音(11個)','Combined vowels (11)')+'</h2><div class="grid">'+V_COMP.map(i=>tile('v:'+MEDCH[i],MEDCH[i],MED[i].ro,EN()?'':MED[i].k)).join('')+'</div>';
   }else if(S.seg==='cons'){
-    h+='<p class="lead">子音は単独では読まず、母音とセットで音になります。タップすると「가」のように母音ㅏをつけた音が鳴ります。</p>';
-    [0,1,2].forEach(s=>{h+='<h2>'+SEC[s]+'</h2><div class="grid">'+CONS.filter(c=>c.sec===s).map(c=>tile('c:'+c.ch,c.ch,c.ro,c.k)).join('')+'</div>'});
+    h+='<p class="lead">'+t('子音は単独では読まず、母音とセットで音になります。タップすると「가」のように母音ㅏをつけた音が鳴ります。','A consonant is read together with a vowel. Tap a tile to hear it with the vowel ㅏ, as in "가".')+'</p>';
+    [0,1,2].forEach(s=>{h+='<h2>'+tl(SEC[s])+'</h2><div class="grid">'+CONS.filter(c=>c.sec===s).map(c=>tile('c:'+c.ch,c.ch,c.ch==='ㅇ'?t('無音','silent'):c.ro,EN()?'':c.k)).join('')+'</div>'});
   }else if(S.seg==='syl'){
-    h+='<p class="lead">子音を選ぶと、母音との組み合わせが並びます。読み方は「子音+母音」を続けて読むだけです。カナは近い音の目安です。</p>'+LEGEND;
-    h+='<div class="chips" role="group" aria-label="子音を選ぶ">'+SYL_INI.map(n=>'<button class="chip ko" data-act="cons" data-v="'+n+'" aria-pressed="'+(S.cons===n)+'">'+n+'</button>').join('')+'</div>';
+    h+='<p class="lead">'+t('子音を選ぶと、母音との組み合わせが並びます。読み方は「子音+母音」を続けて読むだけです。カナは近い音の目安です。','Pick a consonant to see it combined with each vowel. Read it as "consonant + vowel" in one go.')+'</p>'+legend();
+    h+='<div class="chips" role="group" aria-label="'+t('子音を選ぶ','Pick a consonant')+'">'+SYL_INI.map(n=>'<button class="chip ko" data-act="cons" data-v="'+n+'" aria-pressed="'+(S.cons===n)+'">'+n+'</button>').join('')+'</div>';
     const ci=CONS.find(c=>c.ch===S.cons).i;
-    h+='<div class="grid">'+V_SYL.map(m=>{const k=kanaOf(S.cons,MED[m].ro);return '<button class="tile" data-act="say" data-t="'+compose(ci,m)+'"><span class="big ko">'+compose(ci,m)+'</span><span class="sm"><i class="i" style="font-style:normal">'+SYN_RO[S.cons]+'</i><i class="v" style="font-style:normal">'+MED[m].ro+'</i></span>'+(k?'<span class="kn">≈'+k+'</span>':'')+'</button>'}).join('')+'</div>';
+    h+='<div class="grid">'+V_SYL.map(m=>{const k=EN()?'':kanaOf(S.cons,MED[m].ro);return '<button class="tile" data-act="say" data-t="'+compose(ci,m)+'"><span class="big ko">'+compose(ci,m)+'</span><span class="sm"><i class="i">'+SYN_RO[S.cons]+'</i><i class="v">'+MED[m].ro+'</i></span>'+(k?'<span class="kn">≈'+k+'</span>':'')+'</button>'}).join('')+'</div>';
   }else{
-    h+='<p class="lead">パッチムは、文字の下に付く子音です。7種類の音にまとまります。日本語の「ン」「ッ」に近い音が多く、読み方の型は共通です。</p>'+LEGEND;
-    h+=CODA.map(c=>'<div class="card coda"><div class="j ko">'+c.j+'</div><div><div class="s">'+c.s+'</div><div class="d">'+c.d+'</div><div class="decrow">'+dec(c.ex[0])+'</div><button class="exbtn" data-act="say" data-t="'+c.ex[0]+'"><span class="ko">'+c.ex[0]+'</span><span>'+c.ex[1]+' = '+c.ex[2]+'</span><span aria-hidden="true">🔊</span></button></div></div>').join('');
+    h+='<p class="lead">'+t('パッチムは、文字の下に付く子音です。7種類の音にまとまります。日本語の「ン」「ッ」に近い音が多く、読み方の型は共通です。','Batchim is the consonant written under a syllable. It comes down to just 7 sounds, many close to the Japanese "n" and small "tsu".')+'</p>'+legend();
+    h+=CODA.map(c=>'<div class="card coda"><div class="j ko">'+c.j+'</div><div><div class="s">'+tl(c.s)+'</div><div class="d">'+tl(c.d)+'</div><div class="decrow">'+dec(c.ex[0])+'</div><button class="exbtn" data-act="say" data-t="'+c.ex[0]+'"><span class="ko">'+c.ex[0]+'</span><span>'+(EN()?c.ex[2]:c.ex[1]+' = '+c.ex[2])+'</span><span aria-hidden="true">🔊</span></button></div></div>').join('');
   }
   return h;
 }
 function openDetail(key){
-  const t=key[0],ch=key.slice(2);let big,ttl,hint,ex,sp,extra='';
-  if(t==='v'){const i=MEDCH.indexOf(ch),m=MED[i];big=ch;ttl=m.ro+'（'+m.k+'）';hint=m.h;ex=m.ex;sp=compose(11,i);extra='「'+sp+'」の音'}
-  else{const c=CONS.find(x=>x.ch===ch);big=ch;ttl=c.label;hint=c.h;ex=c.ex;sp=compose(c.i,0);extra='「'+sp+'」の音'}
-  $('#sheetbox').innerHTML='<button class="x" data-act="close" aria-label="閉じる">✕</button><div class="bigc ko">'+big+'</div><div class="ttl">'+ttl+'</div><p>'+hint+'</p>'+
-    '<div style="text-align:center;margin-top:12px">'+dec(ex[0])+'</div>'+LEGEND.replace('class="legend"','class="legend" style="justify-content:center;margin:8px 0 0"')+
-    '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="exbtn" data-act="say" data-t="'+sp+'"><span aria-hidden="true">🔊</span><span>'+extra+'</span></button>'+
-    '<button class="exbtn" data-act="say" data-t="'+ex[0]+'"><span class="ko">'+ex[0]+'</span><span>'+ex[1]+'</span><span aria-hidden="true">🔊</span></button></div>';
+  const ty=key[0],ch=key.slice(2);let big,ttl,hint,ex,sp;
+  if(ty==='v'){const i=MEDCH.indexOf(ch);big=ch;ttl=vLab(i);hint=tl(MED[i].h);ex=MED[i].ex;sp=compose(11,i)}
+  else{const c=CONS.find(x=>x.ch===ch);big=ch;ttl=cLab(c);hint=tl(c.h);ex=c.ex;sp=compose(c.i,0)}
+  $('#sheetbox').innerHTML='<button class="x" data-act="close" aria-label="'+t('閉じる','Close')+'">✕</button><div class="bigc ko">'+big+'</div><div class="ttl">'+ttl+'</div><p>'+hint+'</p>'+
+    '<div style="text-align:center;margin-top:12px">'+dec(ex[0])+'</div>'+legend('justify-content:center;margin:8px 0 0')+
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="exbtn" data-act="say" data-t="'+sp+'"><span aria-hidden="true">🔊</span><span>'+t('「'+sp+'」の音','Sound of "'+sp+'"')+'</span></button>'+
+    '<button class="exbtn" data-act="say" data-t="'+ex[0]+'"><span class="ko">'+ex[0]+'</span><span>'+(EN()?ex[2]:ex[1])+'</span><span aria-hidden="true">🔊</span></button></div>';
   $('#sheet').hidden=false;speak(sp);
 }
 
@@ -358,10 +366,10 @@ function rQuiz(){
   if(S.quiz&&S.quiz.done)return rResult();
   if(S.quiz)return rQuestion();
   const sc=SCOPES.find(s=>s.id===S.scope);if(!sc.listen)S.mode='read';
-  let h='<p class="lead">文字を見て読みを選ぶ練習と、音を聞いて文字を選ぶ練習ができます。10問で1ラウンドです。間違えた文字は、次から出やすくなります。</p>';
-  h+='<div class="scopes" role="group" aria-label="範囲">'+SCOPES.map(s=>{const pool=POOLS[s.id]();const n=pool.reduce((a,p)=>a+mastered(p.key),0);return '<button class="scope" data-act="scope" data-v="'+s.id+'" aria-pressed="'+(S.scope===s.id)+'"><span class="ko">'+s.ko+'</span><b>'+s.t+'</b><span>'+s.d+' ・ '+n+'/'+pool.length+'</span></button>'}).join('')+'</div>';
-  h+='<div class="seg" role="group" aria-label="出題の形式"><button data-act="mode" data-v="read" aria-pressed="'+(S.mode==='read')+'">文字を見て読む</button>'+(sc.listen?'<button data-act="mode" data-v="listen" aria-pressed="'+(S.mode==='listen')+'">音を聞いて選ぶ</button>':'')+'</div>';
-  h+='<button class="primary" data-act="start">10問はじめる</button>';
+  let h='<p class="lead">'+t('文字を見て読みを選ぶ練習と、音を聞いて文字を選ぶ練習ができます。10問で1ラウンドです。間違えた文字は、次から出やすくなります。','Practice reading a letter and picking its sound, or hearing a sound and picking the letter. One round is 10 questions. Letters you miss come up more often.')+'</p>';
+  h+='<div class="scopes" role="group" aria-label="'+t('範囲','Scope')+'">'+SCOPES.map(s=>{const pool=POOLS[s.id]();const n=pool.reduce((a,p)=>a+mastered(p.key),0);return '<button class="scope" data-act="scope" data-v="'+s.id+'" aria-pressed="'+(S.scope===s.id)+'"><span class="ko">'+s.ko+'</span><b>'+tl(s.t)+'</b><span>'+tl(s.d)+' ・ '+n+'/'+pool.length+'</span></button>'}).join('')+'</div>';
+  h+='<div class="seg" role="group" aria-label="'+t('出題の形式','Question type')+'"><button data-act="mode" data-v="read" aria-pressed="'+(S.mode==='read')+'">'+t('文字を見て読む','Read the letter')+'</button>'+(sc.listen?'<button data-act="mode" data-v="listen" aria-pressed="'+(S.mode==='listen')+'">'+t('音を聞いて選ぶ','Listen and pick')+'</button>':'')+'</div>';
+  h+='<button class="primary" data-act="start">'+t('10問はじめる','Start 10 questions')+'</button>';
   return h;
 }
 function pickItem(pool,used){
@@ -372,8 +380,8 @@ function pickItem(pool,used){
   return c[c.length-1];
 }
 function distract(item,pool){
-  const base=pool.filter(p=>p.key!==item.key&&p.label!==item.label&&p.ch!==item.ch);
-  const out=[];const add=p=>{if(p&&!out.includes(p)&&!out.some(o=>o.label===p.label||o.ch===p.ch))out.push(p)};
+  const base=pool.filter(p=>p.key!==item.key&&p.uq!==item.uq&&p.ch!==item.ch);
+  const out=[];const add=p=>{if(p&&!out.includes(p)&&!out.some(o=>o.uq===p.uq||o.ch===p.ch))out.push(p)};
   if(item.grp==='s'){add(rnd(base.filter(p=>p.ini===item.ini)));add(rnd(base.filter(p=>p.med===item.med)))}
   else if(item.grp!=='v'&&item.grp!=='w'){add(rnd(base.filter(p=>p.grp===item.grp)));add(rnd(base.filter(p=>p.grp===item.grp)))}
   shuffle(base).forEach(p=>{if(out.length<3)add(p)});
@@ -388,28 +396,28 @@ function startQuiz(){
 }
 function rQuestion(){
   const q=S.quiz,c=q.cur,it=c.item,listen=q.mode==='listen',word=q.scope==='word';
-  let h='<div class="qhead"><span>'+(q.n+1)+' / 10 ・ 正解 '+q.score+'</span><button class="ghost" data-act="quit">やめる</button></div>';
+  let h='<div class="qhead"><span>'+(q.n+1)+' / 10 ・ '+t('正解 ','Correct ')+q.score+'</span><button class="ghost" data-act="quit">'+t('やめる','Quit')+'</button></div>';
   h+='<div class="card qprompt">';
-  if(listen){h+='<div class="cap" style="margin-bottom:12px">音を聞いて、合う文字を選んでください</div><button class="spk" data-act="say" data-t="'+it.sp+'"><span aria-hidden="true">🔊</span>もう一度聞く</button>'}
-  else{h+='<div class="'+(word?'word':'big')+' ko">'+it.ch+'</div><div class="cap">'+(word?'意味を選んでください':'読みを選んでください')+'</div>'}
+  if(listen){h+='<div class="cap" style="margin-bottom:12px">'+t('音を聞いて、合う文字を選んでください','Listen, then pick the matching letter')+'</div><button class="spk" data-act="say" data-t="'+it.sp+'"><span aria-hidden="true">🔊</span>'+t('もう一度聞く','Listen again')+'</button>'}
+  else{h+='<div class="'+(word?'word':'big')+' ko">'+it.ch+'</div><div class="cap">'+(word?t('意味を選んでください','Pick the meaning'):t('読みを選んでください','Pick the sound'))+'</div>'}
   h+='</div>';
   h+='<div class="opts'+((!listen&&word)?' one':'')+'">'+c.opts.map((o,i)=>{
     let cls='opt'+(listen?' ko':'');
     if(c.done){if(o===it)cls+=' right';else if(i===c.pick)cls+=' wrong'}
-    return '<button class="'+cls+'" data-act="ans" data-i="'+i+'"'+(c.done?' disabled':'')+'>'+(listen?o.ch:o.label)+'</button>'}).join('')+'</div>';
+    return '<button class="'+cls+'" data-act="ans" data-i="'+i+'"'+(c.done?' disabled':'')+'>'+(listen?o.ch:o.lab())+'</button>'}).join('')+'</div>';
   if(c.done){
     const ok=c.opts[c.pick]===it;
-    h+='<div class="fb '+(ok?'ok':'ng')+'" role="status"><b>'+(ok?'正解です':'おしい。答えはこれです')+'</b><div style="margin:8px 0">'+dec(it.ch)+'</div><div>＝ '+it.label+(it.rd?'(' +it.rd+')':'')+'</div>'+
-       '<div class="btns"><button class="ghost" data-act="say" data-t="'+it.sp+'">🔊 聞く</button><button class="primary" data-act="next">'+(q.n>=9?'結果を見る':'次へ')+'</button></div></div>';
+    h+='<div class="fb '+(ok?'ok':'ng')+'" role="status"><b>'+(ok?t('正解です','Correct!'):t('おしい。答えはこれです','Not quite. The answer is:'))+'</b><div style="margin:8px 0">'+dec(it.ch)+'</div><div>＝ '+it.lab()+((it.rd&&!EN())?'('+it.rd+')':'')+'</div>'+
+       '<div class="btns"><button class="ghost" data-act="say" data-t="'+it.sp+'">🔊 '+t('聞く','Listen')+'</button><button class="primary" data-act="next">'+(q.n>=9?t('結果を見る','See results'):t('次へ','Next'))+'</button></div></div>';
   }
   return h;
 }
 function rResult(){
   const q=S.quiz;
-  let h='<div class="card"><div class="cap hint" style="text-align:center">結果</div><div class="score">'+q.score+' / 10</div>';
-  h+='<p class="lead" style="text-align:center;margin:4px 0 0">'+(q.score>=9?'ほぼ完璧です。次の範囲へ進めます。':q.score>=6?'いい調子です。間違えた文字をもう一度確認しましょう。':'まだ覚えている途中です。文字タブで音と形を見直すと伸びます。')+'</p></div>';
-  if(q.miss.length){h+='<h2>間違えた文字</h2><div class="card">'+q.miss.map(m=>'<div class="miss"><span class="ko">'+m.ch+'</span><span>'+m.label+(m.rd?'<br><span class="hint">'+m.rd+'</span>':'')+'</span><button class="ghost" style="margin-left:auto" data-act="say" data-t="'+m.sp+'">🔊</button></div>').join('')+'</div>'}
-  h+='<div style="display:grid;gap:8px;margin-top:16px"><button class="primary" data-act="start">もう一度</button><button class="ghost" data-act="quit">範囲を選びなおす</button></div>';
+  let h='<div class="card"><div class="cap hint" style="text-align:center">'+t('結果','Result')+'</div><div class="score">'+q.score+' / 10</div>';
+  h+='<p class="lead" style="text-align:center;margin:4px 0 0">'+(q.score>=9?t('ほぼ完璧です。次の範囲へ進めます。','Nearly perfect. Move on to the next scope.'):q.score>=6?t('いい調子です。間違えた文字をもう一度確認しましょう。','Good progress. Review the letters you missed.'):t('まだ覚えている途中です。文字タブで音と形を見直すと伸びます。','Still learning. Review the sounds and shapes in the Letters tab.'))+'</p></div>';
+  if(q.miss.length){h+='<h2>'+t('間違えた文字','Missed')+'</h2><div class="card">'+q.miss.map(m=>'<div class="miss"><span class="ko">'+m.ch+'</span><span>'+m.lab()+((m.rd&&!EN())?'<br><span class="hint">'+m.rd+'</span>':'')+'</span><button class="ghost" style="margin-left:auto" data-act="say" data-t="'+m.sp+'" aria-label="'+t('聞く','Listen')+'">🔊</button></div>').join('')+'</div>'}
+  h+='<div style="display:grid;gap:8px;margin-top:16px"><button class="primary" data-act="start">'+t('もう一度','Try again')+'</button><button class="ghost" data-act="quit">'+t('範囲を選びなおす','Choose another scope')+'</button></div>';
   return h;
 }
 function answer(i){
@@ -421,16 +429,27 @@ function answer(i){
 
 /* ---------- 描画: 単語 ---------- */
 function rWords(){
-  let h='<p class="lead">Duolingoで耳にした言葉を、文字で確認します。タップで音が鳴ります。文字の上下に、子音・母音・パッチムの読みを色分けして表示します。</p>'+LEGEND;
-  h+='<div class="chips" role="group" aria-label="カテゴリ">'+CATS.map(c=>'<button class="chip t" data-act="cat" data-v="'+c+'" aria-pressed="'+(S.cat===c)+'">'+c+'</button>').join('')+'</div>';
-  h+='<button class="ghost" style="margin-bottom:12px" data-act="hide">'+(save.hide?'読みを常に表示する':'読みをぼかして、文字だけで読む練習をする')+'</button>';
-  h+='<div class="words">'+WORDS.filter(w=>S.cat==='すべて'||w.c===S.cat).map(w=>{
+  let h='<p class="lead">'+t('Duolingoで耳にした言葉を、文字で確認します。タップで音が鳴ります。文字の上下に、子音・母音・パッチムの読みを色分けして表示します。','Check the words you hear in Duolingo against their spelling. Tap a card to hear it. The readings are shown above and below each letter, colour-coded.')+'</p>'+legend();
+  h+='<div class="chips" role="group" aria-label="'+t('カテゴリ','Category')+'">'+CATS.map(c=>'<button class="chip t" data-act="cat" data-v="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'">'+tl([c[1],c[2]])+'</button>').join('')+'</div>';
+  h+='<button class="ghost" style="margin-bottom:12px" data-act="hide">'+(save.hide?t('読みを常に表示する','Always show readings'):t('読みをぼかして、文字だけで読む練習をする','Blur the readings to practice reading'))+'</button>';
+  h+='<div class="words">'+WORDS.filter(w=>S.cat==='all'||w.c===S.cat).map(w=>{
     const show=!save.hide||S.reveal[w.h];
-    return '<button class="card w'+(show?' reveal':'')+'" data-act="word" data-h="'+w.h+'"><div style="min-width:0">'+dec(w.h,{sm:1,mask:!show})+'<div class="rd '+(show?'':'rdmask')+'">'+w.r+'</div><div class="jp">'+w.j+'</div></div><span class="ic" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
+    return '<button class="card w'+(show?' reveal':'')+'" data-act="word" data-h="'+w.h+'"><div style="min-width:0">'+dec(w.h,{sm:1,mask:!show})+(EN()?'':'<div class="rd '+(show?'':'rdmask')+'">'+w.r+'</div>')+'<div class="jp">'+tl(w.j)+'</div></div><span class="ic" aria-hidden="true">🔊</span></button>'}).join('')+'</div>';
   return h;
 }
 
 /* ---------- 全体 ---------- */
+function applyStatic(){
+  document.documentElement.lang=EN()?'en':'ja';
+  document.title=t('ハングル読み練習','Hangul Reader');
+  $('#ttl').textContent=t('ハングル読み練習','Hangul Reader');
+  $('#langBtn').textContent=EN()?'日本語':'EN';
+  $('#langBtn').setAttribute('aria-label',EN()?'日本語に切り替え':'Switch to English');
+  $('#progLbl').textContent=t('文字を覚えた数','Letters learned');
+  const names=[t('文字','Letters'),t('練習','Practice'),t('単語','Words')];
+  document.querySelectorAll('#tabs .tl').forEach((el,i)=>el.textContent=names[i]);
+  $('#tabs').setAttribute('aria-label',t('メニュー','Menu'));
+}
 function render(keepScroll){
   const v=$('#view');const top=v.scrollTop;
   v.innerHTML=({learn:rLearn,quiz:rQuiz,words:rWords})[S.tab]();
@@ -440,6 +459,7 @@ function render(keepScroll){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){S.tab=v;if(v!=='quiz')S.quiz=null;render()}
+  else if(a==='lang'){save.lang=EN()?'ja':'en';persist();$('#sheet').hidden=true;applyStatic();render(true)}
   else if(a==='seg'){S.seg=v;render()}
   else if(a==='cons'){S.cons=v;render(true)}
   else if(a==='detail'){openDetail(b.dataset.k)}
@@ -457,7 +477,7 @@ document.addEventListener('click',e=>{
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
-updateProg();render();
+applyStatic();updateProg();render();
 </script>
 </body>
 </html>
